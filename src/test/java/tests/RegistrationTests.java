@@ -5,6 +5,8 @@ import models.lombok.RegistrationBodyLombokModel;
 import models.lombok.RegistrationResponseLombokModel;
 import models.pojo.RegistrationBodyPojoModel;
 import models.pojo.RegistrationResponsePojoModel;
+import models.records.RegistrationBodyRecordsModel;
+import models.records.RegistrationResponseRecordsModel;
 import net.datafaker.Faker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,8 +25,8 @@ public class RegistrationTests {
     @BeforeEach
     public void prepareTestData() {
         Faker faker = new Faker();
-        String username = faker.name().firstName();
-        String password = faker.name().firstName();
+        username = faker.name().firstName();
+        password = faker.name().firstName();
     }
 
     @Test
@@ -75,6 +77,26 @@ public class RegistrationTests {
                 .as(RegistrationResponseLombokModel.class);
 
         assertEquals(username, registrationResponse.getUsername());
+    }
+
+    @Test
+    public void successfulRegistrationTest_with_records() {
+
+        RegistrationBodyRecordsModel data = new  RegistrationBodyRecordsModel(username, password);
+
+        RegistrationResponseRecordsModel registrationResponse = given()
+                .log().all()
+                .contentType(JSON)
+                .body(data)
+                .when()
+                .post("https://book-club.qa.guru/api/v1/users/register/")
+                .then()
+                .log().all()
+                .statusCode(201)
+                .extract().body()
+                .as(RegistrationResponseRecordsModel.class);
+
+        assertEquals(username, registrationResponse.username());
     }
 
     @Test
