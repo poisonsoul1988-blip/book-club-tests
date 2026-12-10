@@ -5,6 +5,7 @@ import models.lombok.RegistrationBodyLombokModel;
 import models.lombok.RegistrationResponseLombokModel;
 import models.pojo.RegistrationBodyPojoModel;
 import models.pojo.RegistrationResponsePojoModel;
+import models.records.ExistingUser400ResponseRecordsModel;
 import models.records.RegistrationBodyRecordsModel;
 import models.records.RegistrationResponseRecordsModel;
 import net.datafaker.Faker;
@@ -102,13 +103,7 @@ public class RegistrationTests {
     @Test
     public void existingUserTest() {
 
-        Faker faker = new Faker();
-
-        String username = faker.name().firstName();
-        String password = faker.name().firstName();
-
-        String data = "{\"username\":\"" + username + "\"," +
-                "\"password\":\"" + password + "\"}";
+        RegistrationBodyRecordsModel data = new  RegistrationBodyRecordsModel(username, password);
 
         given()
                 .log().all()
@@ -122,6 +117,7 @@ public class RegistrationTests {
                 .body("username", is(username))
                 .body("id", notNullValue());
 
+        ExistingUser400ResponseRecordsModel response =
         given()
                 .log().all()
                 .contentType(JSON)
@@ -131,7 +127,11 @@ public class RegistrationTests {
                 .then()
                 .log().all()
                 .statusCode(400)
-                .body("username[0]",is("A user with that username already exists."));
+                .extract().body()
+                .as(ExistingUser400ResponseRecordsModel.class);
+
+        String expectedError = "A user with that username already exists.";
+        assertEquals(expectedError, response.username().getFirst());
     }
 
     @Test
